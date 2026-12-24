@@ -12,7 +12,7 @@ let base: string;
 let logs = "";
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), "incident-lab-search-test-"));
+  dir = await mkdtemp(join(tmpdir(), "incident-lab-search-"));
   child = spawn(process.execPath, ["src/server.ts"], {
     env: {
       ...process.env,
@@ -20,8 +20,7 @@ beforeAll(async () => {
       PORT: "0",
       HOST: "127.0.0.1",
       RELEASE: "test-sha",
-      RUN_ID: "search-contract-run",
-      ENABLE_TEST_ERROR: "1",
+      RUN_ID: "search-client-test",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -57,13 +56,12 @@ afterAll(async () => {
   if (dir) await rm(dir, { recursive: true, force: true });
 });
 
-describe("search from the client", () => {
-  test("form search url returns matching catalog products", async () => {
-    const path = searchUrl("Книга");
-    const response = await fetch(`${base}${path}`);
+describe("search request built by the browser client", () => {
+  test("finds a product by part of its name regardless of case", async () => {
+    const response = await fetch(`${base}${searchUrl("книга")}`);
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({
-      products: [{ id: 1, name: "Книга об архитектуре" }],
+    expect(await response.json()).toEqual({
+      products: [{ id: 1, name: "Книга об архитектуре", price: 240000, active: 1 }],
     });
   });
 });

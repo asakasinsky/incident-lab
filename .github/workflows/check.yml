@@ -36,7 +36,7 @@ jobs:
             commitlint --from "$FROM" --to "$TO"
           fi
       - name: Secrets
-        run: betterleaks dir --no-banner .
+        run: betterleaks --no-banner .
       - name: Dependency vulnerabilities
         run: osv-scanner scan --lockfile pnpm-lock.yaml
       - name: Container smoke

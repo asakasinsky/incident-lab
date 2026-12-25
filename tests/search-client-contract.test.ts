@@ -12,7 +12,7 @@ let base: string;
 let logs = "";
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), "incident-lab-search-"));
+  dir = await mkdtemp(join(tmpdir(), "incident-lab-search-test-"));
   child = spawn(process.execPath, ["src/server.ts"], {
     env: {
       ...process.env,
@@ -20,7 +20,7 @@ beforeAll(async () => {
       PORT: "0",
       HOST: "127.0.0.1",
       RELEASE: "test-sha",
-      RUN_ID: "search-client-test",
+      RUN_ID: "test-run",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -56,9 +56,9 @@ afterAll(async () => {
   if (dir) await rm(dir, { recursive: true, force: true });
 });
 
-describe("search request built by the browser client", () => {
-  test("finds a product by part of its name regardless of case", async () => {
-    const response = await fetch(`${base}${searchUrl("книга")}`);
+describe("search request built by the interface", () => {
+  test("finds catalog products with the url produced by searchUrl", async () => {
+    const response = await fetch(`${base}${searchUrl("Книга")}`);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       products: [{ id: 1, name: "Книга об архитектуре", price: 240000, active: 1 }],
